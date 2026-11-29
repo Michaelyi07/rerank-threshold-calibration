@@ -100,7 +100,7 @@ def sweep(labels, thresholds):
 
 ## Verification record (real commands, raw outputs)
 
-Environment: Python 3.13.14, pytest 9.2.0, jieba 0.42.1 (isolated delivery virtualenv, path omitted). Dependencies pinned in `requirements.txt` (`jieba==0.42.1`, `pytest==9.2.0`). jieba is a local Chinese-word tokenizer with no network calls — it reads only its bundled dictionary and satisfies the "no overseas-data SDK" convention. No gateway/DB required.
+Environment: Python 3.13.14, pytest 9.2.0, jieba 0.42.1 (isolated delivery virtualenv, path omitted). Dependencies pinned in `requirements.txt` (jieba 0.42.1, pytest 9.2.0). jieba is a local Chinese-word tokenizer with no network calls — it reads only its bundled dictionary and satisfies the "no overseas-data SDK" convention. No gateway/DB required.
 
 ```
 $ python generate_labels.py
