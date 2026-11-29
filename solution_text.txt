@@ -1,0 +1,56 @@
+Solution — Rerank Adapter & Relevance Threshold Calibration
+
+Public repo (anonymously retrievable, contains every file named below):
+https://github.com/Michaelyi07/rerank-threshold-calibration
+Commit: @HEAD7@ (pushed 2026-11-29; full SHA @HEAD@).
+
+## Deliverables (all in the public repo)
+
+- Reranker protocol + implementations: `src/reranker.py` (`Reranker` protocol `rerank(query, candidates) -> 0-1 scores`; `GatewayAdapter` with injected S5-GW stub client; `DegradedReranker` keyword-overlap fallback; `rerank_with_fallback` with timeout/error switch and top-N cut on both paths).
+- Scorer + config: `src/scorer.py` (deterministic jieba overlap score in [0,1]), `src/config.py` (env-only `KB_RERANK_TOP_N`=8, `KB_RERANK_TIMEOUT`=3.0, `KB_MIN_RERANK_SCORE`=0.4).
+- Fictional labels + calibration: `labels.json` (72 labels), `src/labels.py` + `generate_labels.py` (deterministic generator), `calibrate.py` + `calibration_report.md` (5-threshold P/R/F1 table).
+- Tests: `tests/test_reranker.py`, `tests/test_calibration.py`, `pytest.ini`.
+- Docs: `README.md` (integration points, re-calibration command, env contract), `VERIFICATION.md` (real outputs).
+
+## Acceptance criteria — how each is met and verified
+
+AC1. 网关桩契约测试通过；网关超时自动切到降级实现并标 degraded
+
+`GatewayAdapter` takes an injected client `(query, candidates) -> list[float]`; contract test asserts input-order-preserving 0-1 scores. Timeout is enforced inside the adapter (elapsed check raises TimeoutError); `rerank_with_fallback` catches timeout/error → degraded scorer with `degraded=true` on every result; a healthy run asserts `degraded=false` — both ways proven. Tests: `test_stub_contract_order_preserving_0_to_1`, `test_timeout_switches_to_degraded_and_marks_flag`, `test_error_switches_to_degraded`, `test_healthy_run_not_degraded_and_top8`.
+
+AC2. 校准报告含至少 5 个阈值下的精确率与召回率
+
+`calibrate.py` sweeps thresholds 0.3/0.4/0.5/0.6/0.7 over 72 fictional labels, computing precision/recall/f1/kept-count. `calibration_report.md` holds the table; `test_report_has_5_thresholds_with_precision_recall` asserts >=5 rows with valid fractions. Raw table:
+
+```
+| threshold | precision | recall | f1 | kept | tp/fp/fn |
+|---|---|---|---|---|---|
+| 0.30 | 0.7778 | 0.7778 | 0.7778 | 36 | 28/8/8 |
+| 0.40 | 0.7857 | 0.6111 | 0.6875 | 28 | 22/6/14 |
+| 0.50 | 0.8421 | 0.4444 | 0.5818 | 19 | 16/3/20 |
+| 0.60 | 0.8571 | 0.3333 | 0.4800 | 14 | 12/2/24 |
+| 0.70 | 0.8571 | 0.1667 | 0.2791 | 7 | 6/1/30 |
+```
+
+AC3. 默认阈值写入配置文件，并注明来自校准报告
+
+`config.MIN_RERANK_SCORE` = 0.4 equals a report row; the reason (recall-first, downstream refusal handles low precision) is stated in `calibration_report.md` and README. `test_default_threshold_equals_one_report_row_and_is_cited` asserts config value equals a report row and the config key is cited in the report — traceability, not a magic number.
+
+## Verification record (real commands, raw outputs)
+
+Environment: Python 3.13.14, pytest 9.2.0, jieba 0.42.1 (isolated delivery virtualenv, path omitted). No gateway/DB required.
+
+```
+$ python generate_labels.py
+labels written: labels.json (72 rows)
+
+$ python -m pytest -q
+........                                                                 [100%]
+8 passed in 1.19s
+```
+
+Scores are internal ordering only — never content, never in the review queue, never sent externally; `Scored` fields are exactly `{index, candidate, score, degraded}` (test asserts no amount/text). AI computes no amounts.
+
+## Scope and boundaries
+
+One-time fee, no recurring charge. Exclusions honored: gateway/rerank model deployment (stub), retrieval, sufficiency gate, review queue UI. Revision 1 covers interface contract, degradation trigger and calibration parameters. All data fictional; no client name, no real personal or enterprise information.
