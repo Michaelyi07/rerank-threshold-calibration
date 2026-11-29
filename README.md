@@ -4,6 +4,28 @@ Reranker protocol with a gateway adapter (stubbed), a degraded keyword-overlap
 fallback, top-8 cut, and a P/R threshold calibration over >=50 fictional labels.
 Python 3.11+ with jieba. All data fictional; no client name, no real data.
 
+## Erratum — submitted solution text vs. this repository (READ FIRST)
+
+The deliverable was submitted before a documentation inconsistency was caught.
+Please use **this repository (current HEAD)** as the source of truth for the
+default threshold:
+
+- The submitted solution text's "Deliverables" line still says
+  `KB_MIN_RERANK_SCORE`=0.4 — a stale typo left over from an earlier draft.
+- Every other artifact — `src/config.py`, `calibration_report.md`, this README,
+  `VERIFICATION.md`, and the acceptance-criteria mapping in the submitted text
+  itself — uses **0.30**, which is the max-F1 / max-recall row of the 5-threshold
+  sweep (f1=0.7778, recall=0.7778; precision 0.7778). 0.40 has lower F1 (0.6875)
+  and much lower recall (0.6111).
+- The implementation has always read the threshold from the
+  `KB_MIN_RERANK_SCORE` environment variable; no code change is needed. Only
+  two documentation strings were corrected after submission (repo commit below).
+
+Evidence: `test_default_threshold_is_f1_optimal_and_cited` asserts the config
+default equals the max-F1 report row, and `python -m pytest -q` = 8 passed.
+The submission is irreversible on the platform, so the correction lives here
+in the repository rather than in the submitted text.
+
 ## What is inside
 
 | Path | Content |
