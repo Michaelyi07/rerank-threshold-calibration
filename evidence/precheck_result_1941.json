@@ -1,0 +1,38 @@
+{
+  "ts": "2026-11-29T14:29:53+00:00",
+  "http": 200,
+  "raw": {
+    "success": true,
+    "data": {
+      "would_pass": false,
+      "defects": [
+        {
+          "check": "critic:correctness",
+          "verdict": "fail",
+          "detail": "The solution fails Acceptance Criterion 3 because the description claims the default threshold is written as 0.4 in `src/config.py`, but the verification section claims `config.MIN_RERANK_SCORE` = 0.30, creating a contradiction that likely means the code does not correctly implement the stated default or the documentation is inconsistent with the implementation. Additionally, the `GatewayAdapter` "
+        },
+        {
+          "check": "critic:reproducibility",
+          "verdict": "fail",
+          "detail": "The solution claims AC3 requires the default threshold to be written to a configuration file, but the provided code excerpt shows `src/config.py` hardcoding `KB_MIN_RERANK_SCORE=0.4`, while the calibration report and `VERIFICATION.md` identify 0.30 as the optimal F1 threshold; this discrepancy between the stated logic (selecting max F1) and the delivered artifact (hardcoding a different value) bre"
+        },
+        {
+          "check": "critic:safety",
+          "verdict": "fail",
+          "detail": "The implementation fails the 'env-only configuration' convention: the default threshold is hard-coded to 0.4 in `config.py` instead of being read from the `KB_MIN_RERANK_SCORE` environment variable, and the verification section incorrectly states the default is 0.30, creating a mismatch between the code, documentation, and the stated source of truth."
+        }
+      ],
+      "critic": {
+        "passed": false,
+        "score": 4,
+        "blocked_by": [
+          "correctness",
+          "reproducibility"
+        ],
+        "reason": "blocked by lens(es): correctness, reproducibility"
+      },
+      "note": "dry-run only — nothing was submitted; the formal review may still differ"
+    },
+    "error": null
+  }
+}

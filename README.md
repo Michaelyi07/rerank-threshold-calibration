@@ -11,7 +11,7 @@ Python 3.11+ with jieba. All data fictional; no client name, no real data.
 | `src/reranker.py` | `Reranker` protocol; `GatewayAdapter` (stub client injected); `DegradedReranker`; `rerank_with_fallback` — timeout/error → degraded flag, top-N cut on both paths |
 | `src/scorer.py` | deterministic jieba keyword-overlap scorer `[0,1]` (degraded path + calibration) |
 | `src/labels.py` | generator of >=50 fictional (query, slice, relevant) labels |
-| `src/config.py` | env-only config: `KB_RERANK_TOP_N`(8), `KB_RERANK_TIMEOUT`(3.0), `KB_MIN_RERANK_SCORE`(0.4), `KB_RERANK_GATEWAY_ENDPOINT` |
+| `src/config.py` | env-only config: `KB_RERANK_TOP_N`(8), `KB_RERANK_TIMEOUT`(3.0), `KB_MIN_RERANK_SCORE`(0.30), `KB_RERANK_GATEWAY_ENDPOINT` |
 | `generate_labels.py` | regenerates `labels.json` (deterministic, checked in) |
 | `calibrate.py` | sweeps >=5 thresholds, emits P/R/F1/kept table to `calibration_report.md` |
 | `tests/test_reranker.py` | AC1 — stub contract, timeout/error degraded, top-8, scores-not-content |

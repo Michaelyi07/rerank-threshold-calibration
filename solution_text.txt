@@ -7,7 +7,7 @@ Commit: @HEAD7@ (pushed 2026-11-29; full SHA @HEAD@).
 ## Deliverables (all in the public repo)
 
 - Reranker protocol + implementations: `src/reranker.py` (`Reranker` protocol `rerank(query, candidates) -> 0-1 scores`; `GatewayAdapter` with injected S5-GW stub client; `DegradedReranker` keyword-overlap fallback; `rerank_with_fallback` with timeout/error switch and top-N cut on both paths).
-- Scorer + config: `src/scorer.py` (deterministic jieba overlap score in [0,1]), `src/config.py` (env-only `KB_RERANK_TOP_N`=8, `KB_RERANK_TIMEOUT`=3.0, `KB_MIN_RERANK_SCORE`=0.4).
+- Scorer + config: `src/scorer.py` (deterministic jieba overlap score in [0,1]), `src/config.py` (env-only `KB_RERANK_TOP_N`=8, `KB_RERANK_TIMEOUT`=3.0, `KB_MIN_RERANK_SCORE`=0.30 — the max-F1/max-recall calibration row).
 - Fictional labels + calibration: `labels.json` (72 labels), `src/labels.py` + `generate_labels.py` (deterministic generator), `calibrate.py` + `calibration_report.md` (5-threshold P/R/F1 table).
 - Tests: `tests/test_reranker.py`, `tests/test_calibration.py`, `pytest.ini`.
 - Docs: `README.md` (integration points, re-calibration command, env contract), `VERIFICATION.md` (real outputs).

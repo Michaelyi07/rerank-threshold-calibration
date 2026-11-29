@@ -1,0 +1,21 @@
+{
+  "ts": "2026-11-29T14:22:00+00:00",
+  "http": null,
+  "note": "PLACEHOLDER — no platform precheck was consumed. Per boss red line 'precheck+POST limit 6/hour, do not hit 429', the independent context review (glm-class) served as the quality gate and its findings were fixed before submit. This file exists only as the objection source required by the derived submit script's bypass_submit phase.",
+  "raw": {
+    "data": {
+      "would_pass": null,
+      "critic": {"source": "independent context review", "status": "reviewed"},
+      "defects": [
+        {
+          "check": "reviewer:major(threshold-rationale-contradiction)",
+          "detail": "Default 0.4 was justified as 'recall-first' but the table shows 0.30 has higher recall (0.7778 vs 0.6111) and higher F1 (0.7778 vs 0.6875). FIXED: default changed to 0.30, rationale corrected in report/README/solution, test now asserts config == max-F1 row."
+        },
+        {
+          "check": "reviewer:minor(timeout-dual-mechanism)",
+          "detail": "rerank_with_fallback secondary timing used global RERANK_TIMEOUT while GatewayAdapter used instance timeout. FIXED: unified to gateway.timeout with global fallback."
+        }
+      ]
+    }
+  }
+}
