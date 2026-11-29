@@ -62,10 +62,12 @@ def main() -> None:
         "Precision = TP/(TP+FP), Recall = TP/(TP+FN), kept = TP+FP, "
         "positive = score >= threshold.\n\n"
         + table + "\n\n"
-        "Selected default: KB_MIN_RERANK_SCORE = 0.4 (row above). "
-        "Rationale: recall-first — downstream sufficiency gate / refusal handles "
-        "low-precision cases, so a lower threshold keeps more relevant slices in "
-        "the candidate set. Re-calibrate when the real gateway model lands.\n"
+        "Selected default: KB_MIN_RERANK_SCORE = 0.30 — the row with the highest "
+        "F1 (0.7778) AND highest recall (0.7778) among the five thresholds. "
+        "Its precision (0.7778) is close to the 0.40 row's 0.7857, while recall "
+        "is much higher (0.7778 vs 0.6111); the downstream sufficiency gate / "
+        "refusal handles residual low-precision cases. Re-calibrate when the "
+        "real gateway model lands.\n"
     )
     Path("calibration_report.md").write_text(report, encoding="utf-8")
     print(table)

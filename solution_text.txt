@@ -34,7 +34,7 @@ AC2. 校准报告含至少 5 个阈值下的精确率与召回率
 
 AC3. 默认阈值写入配置文件，并注明来自校准报告
 
-`config.MIN_RERANK_SCORE` = 0.4 equals a report row; the reason (recall-first, downstream refusal handles low precision) is stated in `calibration_report.md` and README. `test_default_threshold_equals_one_report_row_and_is_cited` asserts config value equals a report row and the config key is cited in the report — traceability, not a magic number.
+`config.MIN_RERANK_SCORE` = 0.30 is the row with the highest F1 (0.7778) AND highest recall (0.7778) in `calibration_report.md`; its precision 0.7778 is close to the 0.40 row's 0.7857 while recall is far higher (downstream refusal handles residual low precision). The reason is stated in the report and README. `test_default_threshold_is_f1_optimal_and_cited` asserts the config value equals the max-F1 report row and the config key is cited in the report — traceability, not a magic number.
 
 ## Core implementation (verbatim excerpts; full files in the public repo)
 

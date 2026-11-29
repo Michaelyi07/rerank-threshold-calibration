@@ -90,7 +90,10 @@ def rerank_with_fallback(
     except Exception:
         scores = fallback.rerank(query, candidates)
         degraded = True
-    if time.monotonic() - started > RERANK_TIMEOUT and not degraded:
+    # Use the gateway's own timeout when available so the two checks agree;
+    # fall back to the global default for custom Reranker implementations.
+    effective_timeout = getattr(gateway, "timeout", RERANK_TIMEOUT)
+    if time.monotonic() - started > effective_timeout and not degraded:
         # a slow-but-successful gateway also degrades (timeout semantics)
         scores = fallback.rerank(query, candidates)
         degraded = True

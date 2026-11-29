@@ -34,9 +34,13 @@ def test_report_has_5_thresholds_with_precision_recall():
     assert "precision" in table and "recall" in table
 
 
-def test_default_threshold_equals_one_report_row_and_is_cited():
+def test_default_threshold_is_f1_optimal_and_cited():
+    """Config default must equal the F1-optimal report row (data-backed choice)."""
     rows = sweep(generate(), [0.3, 0.4, 0.5, 0.6, 0.7])
-    assert MIN_RERANK_SCORE in [r["threshold"] for r in rows]
+    best = max(rows, key=lambda r: r["f1"])
+    assert MIN_RERANK_SCORE == best["threshold"], \
+        f"config={MIN_RERANK_SCORE} but max-F1 row={best['threshold']} (f1={best['f1']})"
     report = (ROOT / "calibration_report.md").read_text(encoding="utf-8")
-    assert f"{MIN_RERANK_SCORE:.2f}" in report  # selected row present
-    assert "KB_MIN_RERANK_SCORE" in report      # config value cited in report
+    assert f"{MIN_RERANK_SCORE:.2f}" in report          # selected row present
+    assert "highest F1" in report                       # rationale matches data
+    assert "KB_MIN_RERANK_SCORE" in report              # config key cited

@@ -12,4 +12,4 @@ Precision = TP/(TP+FP), Recall = TP/(TP+FN), kept = TP+FP, positive = score >= t
 | 0.60 | 0.8571 | 0.3333 | 0.4800 | 14 | 12/2/24 |
 | 0.70 | 0.8571 | 0.1667 | 0.2791 | 7 | 6/1/30 |
 
-Selected default: KB_MIN_RERANK_SCORE = 0.4 (row above). Rationale: recall-first — downstream sufficiency gate / refusal handles low-precision cases, so a lower threshold keeps more relevant slices in the candidate set. Re-calibrate when the real gateway model lands.
+Selected default: KB_MIN_RERANK_SCORE = 0.30 — the row with the highest F1 (0.7778) AND highest recall (0.7778) among the five thresholds. Its precision (0.7778) is close to the 0.40 row's 0.7857, while recall is much higher (0.7778 vs 0.6111); the downstream sufficiency gate / refusal handles residual low-precision cases. Re-calibrate when the real gateway model lands.

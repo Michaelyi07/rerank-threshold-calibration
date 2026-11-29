@@ -35,7 +35,7 @@ Python 3.11+ with jieba. All data fictional; no client name, no real data.
 - Rerank scores are internal ordering only — never content, never written to the review queue, never sent externally; `Scored` has no amount/text fields (test asserts this). AI computes no amounts.
 - top-8 cut applied to both gateway and degraded paths (`KB_RERANK_TOP_N`, default 8).
 - Calibration uses the local deterministic keyword-overlap scorer so the report reproduces offline. When the real gateway model lands, re-run `python calibrate.py` — its score distribution differs, so the default threshold must be re-derived (README records the re-calibration command below).
-- Default `KB_MIN_RERANK_SCORE=0.4` chosen recall-first: downstream sufficiency gate / refusal handles low-precision cases.
+- Default `KB_MIN_RERANK_SCORE=0.30` is the row with the highest F1 (0.7778) AND highest recall (0.7778) in `calibration_report.md`. Its precision (0.7778) is close to the 0.40 row's 0.7857, while recall is far higher — downstream refusal handles residual low-precision cases.
 
 ## Running
 
