@@ -16,7 +16,7 @@ Python 3.11+ with jieba. All data fictional; no client name, no real data.
 | `calibrate.py` | sweeps >=5 thresholds, emits P/R/F1/kept table to `calibration_report.md` |
 | `tests/test_reranker.py` | AC1 — stub contract, timeout/error degraded, top-8, scores-not-content |
 | `tests/test_calibration.py` | AC2/AC3 — >=5 P/R thresholds, default threshold cited from report |
-| `verification_log.md` | raw outputs |
+| `VERIFICATION.md` | raw outputs |
 
 ## Acceptance criteria
 
