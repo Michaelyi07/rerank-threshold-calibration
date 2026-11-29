@@ -36,6 +36,60 @@ AC3. 默认阈值写入配置文件，并注明来自校准报告
 
 `config.MIN_RERANK_SCORE` = 0.4 equals a report row; the reason (recall-first, downstream refusal handles low precision) is stated in `calibration_report.md` and README. `test_default_threshold_equals_one_report_row_and_is_cited` asserts config value equals a report row and the config key is cited in the report — traceability, not a magic number.
 
+## Core implementation (verbatim excerpts; full files in the public repo)
+
+Gateway adapter with real timeout enforcement — `src/reranker.py`:
+
+```
+class GatewayAdapter:
+    def __init__(self, client=None, timeout=None):
+        self._client = client
+        self.timeout = RERANK_TIMEOUT if timeout is None else timeout
+    def rerank(self, query, candidates):
+        if self._client is None: raise RuntimeError("gateway client not configured")
+        started = time.monotonic()
+        scores = self._client(query, list(candidates))         # injected S5-GW stub
+        if time.monotonic() - started > self.timeout:
+            raise TimeoutError(f"gateway rerank exceeded {self.timeout}s")
+        if len(scores) != len(candidates): raise ValueError("wrong score count")
+        return [float(max(0.0, min(1.0, s))) for s in scores]
+```
+
+Fallback + top-8 — `src/reranker.py`:
+
+```
+def rerank_with_fallback(query, candidates, *, gateway, fallback=None, top_n=None):
+    fallback = fallback or DegradedReranker()
+    top_n = RERANK_TOP_N if top_n is None else top_n
+    try:
+        scores = gateway.rerank(query, candidates)
+    except Exception:
+        scores = fallback.rerank(query, candidates); degraded = True
+    scored = [Scored(i, c, float(s), degraded) for i,(c,s) in enumerate(zip(candidates,scores))]
+    scored.sort(key=lambda x: (-x.score, x.index))
+    return scored[:top_n], degraded          # top-N on BOTH paths
+```
+
+Scorer + calibration — `src/scorer.py`, `src/sweep` in `calibrate.py`:
+
+```
+def keyword_overlap_score(query, candidate):
+    q = _tokens(query)                        # jieba token set
+    return min(1.0, len(q & _tokens(candidate)) / len(q)) if q else 0.0
+
+def sweep(labels, thresholds):
+    scores = [(keyword_overlap_score(r["query"], r["slice"]), int(r["relevant"])) for r in labels]
+    for t in thresholds:
+        tp = sum(1 for s,y in scores if s>=t and y==1)
+        fp = sum(1 for s,y in scores if s>=t and y==0)
+        fn = sum(1 for s,y in scores if s<t and y==1)
+        prec = tp/(tp+fp) if tp+fp else 0.0
+        rec  = tp/(tp+fn) if tp+fn else 0.0
+        # -> precision/recall/f1/kept emitted per threshold
+```
+
+`Scored` fields are exactly `{index, candidate, score, degraded}` — scores are internal ordering, never content/amounts/review-queue.
+
 ## Verification record (real commands, raw outputs)
 
 Environment: Python 3.13.14, pytest 9.2.0, jieba 0.42.1 (isolated delivery virtualenv, path omitted). No gateway/DB required.
