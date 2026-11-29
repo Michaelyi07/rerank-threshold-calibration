@@ -16,7 +16,15 @@ Commit: @HEAD7@ (pushed 2026-11-29; full SHA @HEAD@).
 
 AC1. 网关桩契约测试通过；网关超时自动切到降级实现并标 degraded
 
-`GatewayAdapter` takes an injected client `(query, candidates) -> list[float]`; contract test asserts input-order-preserving 0-1 scores. Timeout is enforced inside the adapter (elapsed check raises TimeoutError); `rerank_with_fallback` catches timeout/error → degraded scorer with `degraded=true` on every result; a healthy run asserts `degraded=false` — both ways proven. Tests: `test_stub_contract_order_preserving_0_to_1`, `test_timeout_switches_to_degraded_and_marks_flag`, `test_error_switches_to_degraded`, `test_healthy_run_not_degraded_and_top8`.
+`GatewayAdapter` takes an injected client `(query, candidates) -> list[float]`; contract test asserts input-order-preserving 0-1 scores. The stub client is a test fixture in `tests/test_reranker.py` (a deterministic lambda returning fixed scores, so the adapter contract is fully visible and reproducible):
+
+```
+client = lambda q, c: [0.1, 0.9, 0.5, 0.3, 0.2, 0.8, 0.4, 0.6, 0.7, 0.0]
+gw = GatewayAdapter(client=client)
+scores = gw.rerank("会议室预约", CANDIDATES)   # len == len(candidates), each in [0,1]
+```
+
+Timeout is enforced inside the adapter (elapsed check raises TimeoutError); `rerank_with_fallback` catches timeout/error → degraded scorer with `degraded=true` on every result; a healthy run asserts `degraded=false` — both ways proven. Tests: `test_stub_contract_order_preserving_0_to_1`, `test_timeout_switches_to_degraded_and_marks_flag`, `test_error_switches_to_degraded`, `test_healthy_run_not_degraded_and_top8`.
 
 AC2. 校准报告含至少 5 个阈值下的精确率与召回率
 
@@ -92,7 +100,7 @@ def sweep(labels, thresholds):
 
 ## Verification record (real commands, raw outputs)
 
-Environment: Python 3.13.14, pytest 9.2.0, jieba 0.42.1 (isolated delivery virtualenv, path omitted). No gateway/DB required.
+Environment: Python 3.13.14, pytest 9.2.0, jieba 0.42.1 (isolated delivery virtualenv, path omitted). Dependencies pinned in `requirements.txt` (`jieba==0.42.1`, `pytest==9.2.0`). jieba is a local Chinese-word tokenizer with no network calls — it reads only its bundled dictionary and satisfies the "no overseas-data SDK" convention. No gateway/DB required.
 
 ```
 $ python generate_labels.py

@@ -17,6 +17,7 @@ Python 3.11+ with jieba. All data fictional; no client name, no real data.
 | `tests/test_reranker.py` | AC1 — stub contract, timeout/error degraded, top-8, scores-not-content |
 | `tests/test_calibration.py` | AC2/AC3 — >=5 P/R thresholds, default threshold cited from report |
 | `VERIFICATION.md` | raw outputs |
+| `requirements.txt` | pinned deps: `jieba==0.42.1`, `pytest==9.2.0` |
 
 ## Acceptance criteria
 
